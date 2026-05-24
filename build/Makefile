@@ -116,6 +116,19 @@ depend:
 	$(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
 .PHONY : depend
 
+#=============================================================================
+# Target rules for targets named sequential_fft
+
+# Build rule for target.
+sequential_fft: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 sequential_fft
+.PHONY : sequential_fft
+
+# fast build rule for target.
+sequential_fft/fast:
+	$(MAKE) $(MAKESILENT) -f src/sequential/CMakeFiles/sequential_fft.dir/build.make src/sequential/CMakeFiles/sequential_fft.dir/build
+.PHONY : sequential_fft/fast
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -124,6 +137,7 @@ help:
 	@echo "... depend"
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
+	@echo "... sequential_fft"
 .PHONY : help
 
 

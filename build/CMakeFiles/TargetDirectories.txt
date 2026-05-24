@@ -1,4 +1,5 @@
 /home/svyat/fft_project/build/CMakeFiles/edit_cache.dir
 /home/svyat/fft_project/build/CMakeFiles/rebuild_cache.dir
+/home/svyat/fft_project/build/src/sequential/CMakeFiles/sequential_fft.dir
 /home/svyat/fft_project/build/src/sequential/CMakeFiles/edit_cache.dir
 /home/svyat/fft_project/build/src/sequential/CMakeFiles/rebuild_cache.dir

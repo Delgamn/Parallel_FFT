@@ -116,6 +116,92 @@ depend:
 	cd /home/svyat/fft_project/build && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
 .PHONY : depend
 
+# Convenience name for target.
+src/sequential/CMakeFiles/sequential_fft.dir/rule:
+	cd /home/svyat/fft_project/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/sequential/CMakeFiles/sequential_fft.dir/rule
+.PHONY : src/sequential/CMakeFiles/sequential_fft.dir/rule
+
+# Convenience name for target.
+sequential_fft: src/sequential/CMakeFiles/sequential_fft.dir/rule
+.PHONY : sequential_fft
+
+# fast build rule for target.
+sequential_fft/fast:
+	cd /home/svyat/fft_project/build && $(MAKE) $(MAKESILENT) -f src/sequential/CMakeFiles/sequential_fft.dir/build.make src/sequential/CMakeFiles/sequential_fft.dir/build
+.PHONY : sequential_fft/fast
+
+fft_sequential.o: fft_sequential.cpp.o
+.PHONY : fft_sequential.o
+
+# target to build an object file
+fft_sequential.cpp.o:
+	cd /home/svyat/fft_project/build && $(MAKE) $(MAKESILENT) -f src/sequential/CMakeFiles/sequential_fft.dir/build.make src/sequential/CMakeFiles/sequential_fft.dir/fft_sequential.cpp.o
+.PHONY : fft_sequential.cpp.o
+
+fft_sequential.i: fft_sequential.cpp.i
+.PHONY : fft_sequential.i
+
+# target to preprocess a source file
+fft_sequential.cpp.i:
+	cd /home/svyat/fft_project/build && $(MAKE) $(MAKESILENT) -f src/sequential/CMakeFiles/sequential_fft.dir/build.make src/sequential/CMakeFiles/sequential_fft.dir/fft_sequential.cpp.i
+.PHONY : fft_sequential.cpp.i
+
+fft_sequential.s: fft_sequential.cpp.s
+.PHONY : fft_sequential.s
+
+# target to generate assembly for a file
+fft_sequential.cpp.s:
+	cd /home/svyat/fft_project/build && $(MAKE) $(MAKESILENT) -f src/sequential/CMakeFiles/sequential_fft.dir/build.make src/sequential/CMakeFiles/sequential_fft.dir/fft_sequential.cpp.s
+.PHONY : fft_sequential.cpp.s
+
+fft_utils.o: fft_utils.cpp.o
+.PHONY : fft_utils.o
+
+# target to build an object file
+fft_utils.cpp.o:
+	cd /home/svyat/fft_project/build && $(MAKE) $(MAKESILENT) -f src/sequential/CMakeFiles/sequential_fft.dir/build.make src/sequential/CMakeFiles/sequential_fft.dir/fft_utils.cpp.o
+.PHONY : fft_utils.cpp.o
+
+fft_utils.i: fft_utils.cpp.i
+.PHONY : fft_utils.i
+
+# target to preprocess a source file
+fft_utils.cpp.i:
+	cd /home/svyat/fft_project/build && $(MAKE) $(MAKESILENT) -f src/sequential/CMakeFiles/sequential_fft.dir/build.make src/sequential/CMakeFiles/sequential_fft.dir/fft_utils.cpp.i
+.PHONY : fft_utils.cpp.i
+
+fft_utils.s: fft_utils.cpp.s
+.PHONY : fft_utils.s
+
+# target to generate assembly for a file
+fft_utils.cpp.s:
+	cd /home/svyat/fft_project/build && $(MAKE) $(MAKESILENT) -f src/sequential/CMakeFiles/sequential_fft.dir/build.make src/sequential/CMakeFiles/sequential_fft.dir/fft_utils.cpp.s
+.PHONY : fft_utils.cpp.s
+
+main.o: main.cpp.o
+.PHONY : main.o
+
+# target to build an object file
+main.cpp.o:
+	cd /home/svyat/fft_project/build && $(MAKE) $(MAKESILENT) -f src/sequential/CMakeFiles/sequential_fft.dir/build.make src/sequential/CMakeFiles/sequential_fft.dir/main.cpp.o
+.PHONY : main.cpp.o
+
+main.i: main.cpp.i
+.PHONY : main.i
+
+# target to preprocess a source file
+main.cpp.i:
+	cd /home/svyat/fft_project/build && $(MAKE) $(MAKESILENT) -f src/sequential/CMakeFiles/sequential_fft.dir/build.make src/sequential/CMakeFiles/sequential_fft.dir/main.cpp.i
+.PHONY : main.cpp.i
+
+main.s: main.cpp.s
+.PHONY : main.s
+
+# target to generate assembly for a file
+main.cpp.s:
+	cd /home/svyat/fft_project/build && $(MAKE) $(MAKESILENT) -f src/sequential/CMakeFiles/sequential_fft.dir/build.make src/sequential/CMakeFiles/sequential_fft.dir/main.cpp.s
+.PHONY : main.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -124,6 +210,16 @@ help:
 	@echo "... depend"
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
+	@echo "... sequential_fft"
+	@echo "... fft_sequential.o"
+	@echo "... fft_sequential.i"
+	@echo "... fft_sequential.s"
+	@echo "... fft_utils.o"
+	@echo "... fft_utils.i"
+	@echo "... fft_utils.s"
+	@echo "... main.o"
+	@echo "... main.i"
+	@echo "... main.s"
 .PHONY : help
 
 
