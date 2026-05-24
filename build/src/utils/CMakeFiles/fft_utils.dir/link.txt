@@ -1,0 +1,2 @@
+/usr/bin/ar qc libfft_utils.a CMakeFiles/fft_utils.dir/fft_utils.cpp.o
+/usr/bin/ranlib libfft_utils.a

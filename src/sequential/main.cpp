@@ -10,7 +10,7 @@
 #include "fft_utils.h"
 
 int main() {
-    const int N = 1024;  // Размер должен быть степенью двойки
+    const int N = 1 << 20;  // 1048576
     auto signal = generate_test_signal(N);
 
     // Копия для проверки через прямое + обратное БПФ

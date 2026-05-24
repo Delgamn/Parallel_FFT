@@ -20,6 +20,13 @@
 std::vector<std::complex<double>> generate_test_signal(int N);
 
 /**
+ * @brief Бит-реверсивная перестановка.
+ * @param data Массив длиной N.
+ * @param N Степень двойки.
+ */
+void bit_reverse(std::complex<double>* data, int N);
+
+/**
  * @brief Сравнивает два комплексных массива с заданной абсолютной погрешностью.
  *
  * @param a Первый массив.

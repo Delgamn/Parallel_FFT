@@ -1,1 +1,1 @@
-/usr/bin/c++ CMakeFiles/sequential_fft.dir/fft_sequential.cpp.o CMakeFiles/sequential_fft.dir/fft_utils.cpp.o CMakeFiles/sequential_fft.dir/main.cpp.o -o sequential_fft 
+/usr/bin/c++ CMakeFiles/sequential_fft.dir/fft_sequential.cpp.o CMakeFiles/sequential_fft.dir/main.cpp.o -o sequential_fft  ../utils/libfft_utils.a 

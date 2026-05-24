@@ -1,5 +1,5 @@
-src/sequential/CMakeFiles/sequential_fft.dir/fft_utils.cpp.o: \
- /home/svyat/fft_project/src/sequential/fft_utils.cpp \
+src/utils/CMakeFiles/fft_utils.dir/fft_utils.cpp.o: \
+ /home/svyat/fft_project/src/utils/fft_utils.cpp \
  /usr/include/stdc-predef.h /home/svyat/fft_project/include/fft_utils.h \
  /usr/include/c++/11/complex \
  /usr/include/x86_64-linux-gnu/c++/11/bits/c++config.h \

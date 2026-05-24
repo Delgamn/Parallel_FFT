@@ -117,6 +117,19 @@ depend:
 .PHONY : depend
 
 #=============================================================================
+# Target rules for targets named fft_utils
+
+# Build rule for target.
+fft_utils: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 fft_utils
+.PHONY : fft_utils
+
+# fast build rule for target.
+fft_utils/fast:
+	$(MAKE) $(MAKESILENT) -f src/utils/CMakeFiles/fft_utils.dir/build.make src/utils/CMakeFiles/fft_utils.dir/build
+.PHONY : fft_utils/fast
+
+#=============================================================================
 # Target rules for targets named sequential_fft
 
 # Build rule for target.
@@ -129,6 +142,19 @@ sequential_fft/fast:
 	$(MAKE) $(MAKESILENT) -f src/sequential/CMakeFiles/sequential_fft.dir/build.make src/sequential/CMakeFiles/sequential_fft.dir/build
 .PHONY : sequential_fft/fast
 
+#=============================================================================
+# Target rules for targets named openmp_fft
+
+# Build rule for target.
+openmp_fft: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 openmp_fft
+.PHONY : openmp_fft
+
+# fast build rule for target.
+openmp_fft/fast:
+	$(MAKE) $(MAKESILENT) -f src/openmp/CMakeFiles/openmp_fft.dir/build.make src/openmp/CMakeFiles/openmp_fft.dir/build
+.PHONY : openmp_fft/fast
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -137,6 +163,8 @@ help:
 	@echo "... depend"
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
+	@echo "... fft_utils"
+	@echo "... openmp_fft"
 	@echo "... sequential_fft"
 .PHONY : help
 

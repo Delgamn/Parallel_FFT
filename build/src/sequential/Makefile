@@ -154,30 +154,6 @@ fft_sequential.cpp.s:
 	cd /home/svyat/fft_project/build && $(MAKE) $(MAKESILENT) -f src/sequential/CMakeFiles/sequential_fft.dir/build.make src/sequential/CMakeFiles/sequential_fft.dir/fft_sequential.cpp.s
 .PHONY : fft_sequential.cpp.s
 
-fft_utils.o: fft_utils.cpp.o
-.PHONY : fft_utils.o
-
-# target to build an object file
-fft_utils.cpp.o:
-	cd /home/svyat/fft_project/build && $(MAKE) $(MAKESILENT) -f src/sequential/CMakeFiles/sequential_fft.dir/build.make src/sequential/CMakeFiles/sequential_fft.dir/fft_utils.cpp.o
-.PHONY : fft_utils.cpp.o
-
-fft_utils.i: fft_utils.cpp.i
-.PHONY : fft_utils.i
-
-# target to preprocess a source file
-fft_utils.cpp.i:
-	cd /home/svyat/fft_project/build && $(MAKE) $(MAKESILENT) -f src/sequential/CMakeFiles/sequential_fft.dir/build.make src/sequential/CMakeFiles/sequential_fft.dir/fft_utils.cpp.i
-.PHONY : fft_utils.cpp.i
-
-fft_utils.s: fft_utils.cpp.s
-.PHONY : fft_utils.s
-
-# target to generate assembly for a file
-fft_utils.cpp.s:
-	cd /home/svyat/fft_project/build && $(MAKE) $(MAKESILENT) -f src/sequential/CMakeFiles/sequential_fft.dir/build.make src/sequential/CMakeFiles/sequential_fft.dir/fft_utils.cpp.s
-.PHONY : fft_utils.cpp.s
-
 main.o: main.cpp.o
 .PHONY : main.o
 
@@ -214,9 +190,6 @@ help:
 	@echo "... fft_sequential.o"
 	@echo "... fft_sequential.i"
 	@echo "... fft_sequential.s"
-	@echo "... fft_utils.o"
-	@echo "... fft_utils.i"
-	@echo "... fft_utils.s"
 	@echo "... main.o"
 	@echo "... main.i"
 	@echo "... main.s"

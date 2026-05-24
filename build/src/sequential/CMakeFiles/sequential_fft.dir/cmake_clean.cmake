@@ -1,8 +1,6 @@
 file(REMOVE_RECURSE
   "CMakeFiles/sequential_fft.dir/fft_sequential.cpp.o"
   "CMakeFiles/sequential_fft.dir/fft_sequential.cpp.o.d"
-  "CMakeFiles/sequential_fft.dir/fft_utils.cpp.o"
-  "CMakeFiles/sequential_fft.dir/fft_utils.cpp.o.d"
   "CMakeFiles/sequential_fft.dir/main.cpp.o"
   "CMakeFiles/sequential_fft.dir/main.cpp.o.d"
   "sequential_fft"

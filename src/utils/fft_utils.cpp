@@ -13,6 +13,31 @@
 #define M_PI 3.14159265358979323846
 #endif
 
+/**
+ * @brief Бит-реверсивная перестановка элементов массива длиной N (степень двойки).
+ *
+ * Переставляет элементы так, что индекс i заменяется на число,
+ * полученное зеркальным отражением битов i (в пределах log2(N) бит).
+ *
+ * @param data Массив для перестановки (in-place).
+ * @param N Длина массива.
+ */
+void bit_reverse(std::complex<double>* data, int N) {
+    int j = 0;
+    int log2N = static_cast<int>(std::log2(N));
+    for (int i = 1; i < N - 1; ++i) {
+        int mask = N >> 1;
+        while (j & mask) {
+            j ^= mask;
+            mask >>= 1;
+        }
+        j ^= mask;
+        if (i < j) {
+            std::swap(data[i], data[j]);
+        }
+    }
+}
+
 std::vector<std::complex<double>> generate_test_signal(int N) {
     std::vector<std::complex<double>> signal(N);
     for (int i = 0; i < N; ++i) {
