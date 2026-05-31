@@ -7,10 +7,9 @@
 #include <cstdlib>
 #include <vector>
 #include <complex>
-#include <mpi.h>
+#include "mpi.h"
 #include "fft_mpi.h"
 #include "fft_utils.h"
-#include <fft_sequential.h>
 
 int main(int argc, char **argv)
 {

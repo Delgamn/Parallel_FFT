@@ -7,8 +7,6 @@
 #include <cstdlib>
 #include <vector>
 #include <complex>
-#include <mpi.h>
-#include <omp.h>
 #include "fft_hybrid.h"
 #include "fft_utils.h"
 

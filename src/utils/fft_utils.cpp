@@ -62,24 +62,9 @@ bool compare_fft(const std::complex<double> *a,
 {
     for (int i = 0; i < N; ++i)
     {
-        double diff_real = std::abs(a[i].real() - b[i].real());
-        double diff_imag = std::abs(a[i].imag() - b[i].imag());
-        if (diff_real - tolerance > 0 || diff_imag - tolerance > 0)
-        {
+        if (std::abs(a[i].real() - b[i].real()) > tolerance ||
+            std::abs(a[i].imag() - b[i].imag()) > tolerance)
             return false;
-        }
     }
     return true;
-}
-// Деление на два
-bool isPowerOfTwo(size_t n)
-{
-    return (n & (n - 1)) == 0;
-}
-
-void print_elements(const std::complex<double> *data, const int N)
-{
-    for (int i = 0; i < N; ++i)
-        std::cout << data[i] << ' ';
-    std::cout << std::endl;
 }

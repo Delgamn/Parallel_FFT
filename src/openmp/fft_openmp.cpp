@@ -3,8 +3,8 @@
  * @brief Параллельная реализация БПФ с использованием OpenMP.
  */
 
-#include <fft_utils.h>
-#include <omp.h>
+#include "fft_utils.h"
+#include "omp.h"
 #include <cmath>
 
 #ifndef M_PI
@@ -27,7 +27,7 @@ static const int MIN_PARALLEL_LEN = 256;
 void fft_openmp(std::complex<double> *data, int N, bool inverse)
 {
     // Бит-реверсивная перестановка (последовательная, но быстрая)
-    extern void bit_reverse(std::complex<double> *, int);
+    void bit_reverse(std::complex<double> *, int);
     bit_reverse(data, N);
 
     int sign = inverse ? 1 : -1;

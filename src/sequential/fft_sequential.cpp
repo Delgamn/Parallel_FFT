@@ -3,7 +3,7 @@
  * @brief Реализация последовательного алгоритма БПФ (Кули–Тьюки).
  */
 
-#include <fft_utils.h>
+#include "fft_utils.h"
 #include "fft_sequential.h"
 #include <cmath>
 #include <algorithm>
@@ -19,7 +19,6 @@ void fft_sequential(std::complex<double> *data, int N, bool inverse)
 
     // Знак экспоненты: -1 для прямого БПФ, +1 для обратного
     int sign = inverse ? 1 : -1;
-    std::cout << "ПОСЛЕДОВАТЕЛЬНАЯ\n";
     // Шаг 2: ярусы бабочек
     for (int len = 2; len <= N; len <<= 1)
     {

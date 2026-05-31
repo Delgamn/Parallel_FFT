@@ -7,7 +7,7 @@
 #include <cstdlib>
 #include <vector>
 #include <complex>
-#include <omp.h>
+#include "omp.h"
 #include "fft_utils.h"
 
 // Объявление функции fft_openmp (можно вынести в заголовок)

@@ -67,5 +67,4 @@ private:
     std::chrono::high_resolution_clock::time_point start_;
 };
 
-void print_elements(const std::complex<double> *data, const int N);
 #endif // FFT_UTILS_H

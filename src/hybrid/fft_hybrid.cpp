@@ -1,9 +1,9 @@
 /**
- * @file fft_mpi.cpp
+ * @file fft_hybrid.cpp
  * @brief Реализация параллельного одномерного БПФ с MPI.
  */
 
-#include "fft_mpi.h"
+#include "fft_hybrid.h"
 #include "fft_utils.h"
 #include <cmath>
 #include <algorithm>
@@ -13,12 +13,6 @@
 #define M_PI 3.14159265358979323846
 #endif
 
-/**
- * @brief Последовательное БПФ без бит-реверсивной перестановки.
- *
- * Используется как строительный блок внутри MPI-алгоритма.
- * in-place, N – степень двойки.
- */
 static void local_fft_no_bit_reverse(std::complex<double> *data, int N, int &len, bool inverse)
 {
     int sign = inverse ? 1 : -1;
@@ -26,6 +20,8 @@ static void local_fft_no_bit_reverse(std::complex<double> *data, int N, int &len
     {
         double angle = 2.0 * M_PI / len * sign;
         std::complex<double> wlen(std::cos(angle), std::sin(angle));
+        
+        #pragma omp parallel for schedule(static)
         for (int i = 0; i < N; i += len)
         {
             std::complex<double> w(1.0, 0.0);
@@ -41,14 +37,13 @@ static void local_fft_no_bit_reverse(std::complex<double> *data, int N, int &len
     }
 }
 
-void fft_mpi(std::complex<double> *local_data, int local_N, int N, MPI_Comm comm, bool inverse)
+void fft_hybrid(std::complex<double> *local_data, int local_N, int N, MPI_Comm comm, bool inverse)
 {
     int rank, P;
     MPI_Comm_rank(comm, &rank);
     MPI_Comm_size(comm, &P);
 
     int len = 2;
-    #pragma omp parallel for schedule(static)
     local_fft_no_bit_reverse(local_data, local_N, len, inverse);
 
 

@@ -23,4 +23,11 @@
  */
 void fft_hybrid(std::complex<double>* local_data, int local_N, int N, MPI_Comm comm, bool inverse);
 
+/**
+ * @brief Последовательное БПФ без бит-реверсивной перестановки.
+ *
+ * Используется как строительный блок внутри MPI-алгоритма.
+ * in-place, N – степень двойки.
+ */
+static void local_fft_no_bit_reverse(std::complex<double> *data, int N, int &len, bool inverse);
 #endif
