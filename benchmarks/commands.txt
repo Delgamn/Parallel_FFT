@@ -16,3 +16,6 @@ OMP_NUM_THREADS=4 ./src/openmp/openmp_fft
 mpiexec -np 1 ./src/mpi/mpi_fft
 mpiexec -np 2 ./src/mpi/mpi_fft
 mpiexec -np 4 ./src/mpi/mpi_fft
+
+Запуск гибридного БПФ MPI-OpenMP
+OMP_NUM_THREADS=2 mpiexec -np 2 ./src/hybrid/hybrid_fft
