@@ -3,8 +3,8 @@
  * @brief Реализация последовательного алгоритма БПФ (Кули–Тьюки).
  */
 
-// #include "fft_sequential.h"
 #include <fft_utils.h>
+#include "fft_sequential.h"
 #include <cmath>
 #include <algorithm>
 
@@ -19,7 +19,7 @@ void fft_sequential(std::complex<double>* data, int N, bool inverse) {
 
     // Знак экспоненты: -1 для прямого БПФ, +1 для обратного
     int sign = inverse ? 1 : -1;
-
+    std::cout << "ПОСЛЕДОВАТЕЛЬНАЯ\n";
     // Шаг 2: ярусы бабочек
     for (int len = 2; len <= N; len <<= 1) {
         // Угол для поворотных коэффициентов текущего яруса
@@ -28,15 +28,20 @@ void fft_sequential(std::complex<double>* data, int N, bool inverse) {
         std::complex<double> wlen(std::cos(angle), std::sin(angle));
 
         for (int i = 0; i < N; i += len) {
-            std::complex<double> w(1.0, 0.0); // текущий поворотный коэффициент
+            std::complex<double> w(1.0); // текущий поворотный коэффициент
             for (int j = 0; j < len / 2; ++j) {
                 std::complex<double> u = data[i + j];
                 std::complex<double> v = data[i + j + len / 2] * w;
                 data[i + j] = u + v;
                 data[i + j + len / 2] = u - v;
                 w *= wlen; // переход к следующему коэффициенту
+                // std::cout << " len = " << len << " w = " << w << std::endl;
+                // std:: cout << " w = " << w << std::endl;
             }
         }
+        // std::cout << "len = " << len << std::endl;
+        // print_elements(data, N);
+        // std::cout << "========================================\n";
     }
 
     // Если обратное БПФ – масштабируем результат на 1/N

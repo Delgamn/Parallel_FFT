@@ -5,8 +5,8 @@ project(FFT_Parallel LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Ищем OpenMP
 find_package(OpenMP REQUIRED)
+find_package(MPI REQUIRED)
 
 # Подключение заголовков
 include_directories(${PROJECT_SOURCE_DIR}/include)
@@ -17,3 +17,4 @@ add_subdirectory(src/utils)
 # Версии алгоритма
 add_subdirectory(src/sequential)
 add_subdirectory(src/openmp)
+add_subdirectory(src/mpi)

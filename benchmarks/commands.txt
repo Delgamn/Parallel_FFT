@@ -1,0 +1,18 @@
+Сборка проекта:
+cd ~/fft_project/build
+cmake ..
+cmake --build .
+
+Запуск последовательного БПФ:
+./src/sequential/sequential_fft
+
+Запуск параллельного БПФ OpenMP:
+# Запуск с 1 потоком
+OMP_NUM_THREADS=1 ./src/openmp/openmp_fft
+# Запуск с 4 потоками
+OMP_NUM_THREADS=4 ./src/openmp/openmp_fft
+
+Запуск параллельного БПФ MPI:
+mpiexec -np 1 ./src/mpi/mpi_fft
+mpiexec -np 2 ./src/mpi/mpi_fft
+mpiexec -np 4 ./src/mpi/mpi_fft

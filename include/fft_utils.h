@@ -10,6 +10,7 @@
 #include <chrono>
 #include <vector>
 #include <string>
+#include <iostream>
 
 /**
  * @brief Генерирует тестовый сигнал: сумма двух синусоид с разными частотами.
@@ -66,4 +67,5 @@ private:
     std::chrono::high_resolution_clock::time_point start_;
 };
 
+void print_elements(const std::complex<double> *data, const int N);
 #endif // FFT_UTILS_H
