@@ -1,4 +1,5 @@
 /build
+/plots
 
 CMakeCache.txt
 /CMakeFiles
@@ -10,3 +11,4 @@ Makefile
 *.out
 
 .vscode/
+.venv/

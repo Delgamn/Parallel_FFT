@@ -19,3 +19,11 @@ mpiexec -np 4 ./src/mpi/mpi_fft
 
 Запуск гибридного БПФ MPI-OpenMP
 OMP_NUM_THREADS=2 mpiexec -np 2 ./src/hybrid/hybrid_fft
+
+Запуск бенчмарк
+cd ~/fft_project
+./benchmarks/run_benchmarks.sh
+
+Постройка графика
+cd ~/fft_project
+python3 benchmarks/plot_all.py benchmarks/results.csv
