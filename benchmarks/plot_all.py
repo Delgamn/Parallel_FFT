@@ -16,11 +16,15 @@ import itertools
 OUTPUT_DIR = "plots"
 
 VERSION_COLORS = {
-    'openmp': '#1f77b4',
-    'mpi':    '#d62728',
-    'hybrid': '#2ca02c'
+    'openmp': '#1f77b4',   # синий (для общих графиков всех версий)
+    'mpi':    '#d62728',   # красный
+    'hybrid': '#2ca02c'    # зелёный
 }
-HYBRID_PALETTE = plt.cm.tab10.colors
+
+# Цвета для отдельных графиков openmp и mpi, повторяющие цвета агрегированных графиков
+AGG_COLORS = ['#d62728', '#1f77b4', '#2ca02c']  # зелёный, синий, красный
+
+HYBRID_PALETTE = plt.cm.tab10.colors  # для гибридной версии (много комбинаций)
 
 LINESTYLES = ['-', '--', '-.', ':']
 MARKERS = ['o', 's', 'D', '^', 'v', '<', '>', 'p', '*', 'h']
@@ -50,20 +54,33 @@ def style_map_for_version(df, version):
         styles[(np_v, th_v)] = (ls, mk)
     return styles
 
-def plot_version(ax1, ax2, df, version, hybrid_colors=False):
+def plot_version(ax1, ax2, df, version, hybrid_colors=False, use_agg_colors=False):
+    """
+    hybrid_colors: использовать расширенную палитру для гибридной версии.
+    use_agg_colors: использовать цвета AGG_COLORS (зелёный, синий, красный) для openmp/mpi.
+    """
     subset = df[df['version'] == version]
     if subset.empty:
         return
     styles = style_map_for_version(df, version)
-    for (np_v, th_v), grp in subset.groupby(['np', 'omp_threads']):
-        np_v, th_v = int(np_v), int(th_v)
+    # Список комбинаций в том порядке, в котором они будут рисоваться
+    combo_list = sorted(styles.keys())  # сортировка по (np, th)
+
+    for idx, (np_v, th_v) in enumerate(combo_list):
+        grp = subset[(subset['np'] == np_v) & (subset['omp_threads'] == th_v)]
+        if grp.empty:
+            continue
         ls, mk = styles[(np_v, th_v)]
         label = f"{version} (np={np_v}, th={th_v})"
+
+        # Выбор цвета
         if hybrid_colors and version == 'hybrid':
-            idx = list(styles.keys()).index((np_v, th_v))
             color = HYBRID_PALETTE[idx % len(HYBRID_PALETTE)]
+        elif use_agg_colors and version in ('openmp', 'mpi'):
+            color = AGG_COLORS[idx % len(AGG_COLORS)]
         else:
             color = VERSION_COLORS[version]
+
         ax1.plot(grp['N'], grp['speedup'], color=color, linestyle=ls, marker=mk,
                  markersize=4, alpha=0.85, linewidth=1.8, label=label)
         ax2.plot(grp['N'], grp['eff'], color=color, linestyle=ls, marker=mk,
@@ -85,7 +102,7 @@ def finalize_figure(fig, ax1, ax2, title1, title2, filename):
     handles, labels = ax1.get_legend_handles_labels()
     fig.legend(handles, labels, loc='center left', bbox_to_anchor=(0.88, 0.5),
                fontsize=9, framealpha=0.8)
-    plt.tight_layout(rect=[0, 0, 0.88, 1])   # подгоняем, чтобы легенда влезла
+    plt.tight_layout(rect=[0, 0, 0.88, 1])
     filepath = os.path.join(OUTPUT_DIR, filename)
     plt.savefig(filepath, dpi=200, bbox_inches='tight')
     plt.close()
@@ -165,15 +182,18 @@ def main(csv_file):
     for ver in ['openmp', 'mpi', 'hybrid']:
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(20, 8))
         hybrid_colors = (ver == 'hybrid')
-        plot_version(ax1, ax2, df, ver, hybrid_colors=hybrid_colors)
+        use_agg = (ver in ('openmp', 'mpi'))  # включаем цвета агрегированных графиков
+        plot_version(ax1, ax2, df, ver,
+                     hybrid_colors=hybrid_colors,
+                     use_agg_colors=use_agg)
         finalize_figure(fig, ax1, ax2,
                         f'{ver}: ускорение', f'{ver}: эффективность',
                         f'{ver}_speedup_eff.png')
 
-    # 2. Общий график всех версий
+    # 2. Общий график всех версий (без агрегированных цветов)
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(22, 8))
     for ver in ['openmp', 'mpi', 'hybrid']:
-        plot_version(ax1, ax2, df, ver, hybrid_colors=False)
+        plot_version(ax1, ax2, df, ver, hybrid_colors=False, use_agg_colors=False)
     finalize_figure(fig, ax1, ax2,
                     'Ускорение относительно последовательной версии',
                     'Эффективность распараллеливания',

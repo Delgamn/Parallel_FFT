@@ -35,10 +35,7 @@ int main(int argc, char **argv)
     std::vector<std::complex<double>> global_data;
 
     if (rank == 0)
-    {
         global_data = generate_test_signal(N);
-        bit_reverse(global_data.data(), N);
-    }
 
     MPI_Scatter(global_data.data(), local_N, MPI_DOUBLE_COMPLEX,
                 local_data.data(), local_N, MPI_DOUBLE_COMPLEX,

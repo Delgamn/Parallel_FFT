@@ -21,9 +21,13 @@
 std::vector<std::complex<double>> generate_test_signal(int N);
 
 /**
- * @brief Бит-реверсивная перестановка.
- * @param data Массив длиной N.
- * @param N Степень двойки.
+ * @brief Бит-реверсивная перестановка элементов массива длиной N (степень двойки).
+ *
+ * Переставляет элементы так, что индекс i заменяется на число,
+ * полученное зеркальным отражением битов i (в пределах log2(N) бит).
+ *
+ * @param data Массив для перестановки (in-place).
+ * @param N Длина массива.
  */
 void bit_reverse(std::complex<double>* data, int N);
 
@@ -67,4 +71,9 @@ private:
     std::chrono::high_resolution_clock::time_point start_;
 };
 
+/// @brief Переворачивает биты числа.
+/// @param value Число, биты которого нужно перевернуть.
+/// @param numberBitsToReverse Количество бит, которые нужно перевернуть.
+/// @return Число с перевернутыми битами.
+int reverseBits(int value, int numberBitsToReverse);
 #endif // FFT_UTILS_H
