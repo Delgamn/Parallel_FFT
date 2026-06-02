@@ -38,7 +38,7 @@ void fft_openmp(std::complex<double> *data, int N, bool inverse)
         std::complex<double> wlen(std::cos(angle), std::sin(angle));
 
         // Распределяем итерации внешнего цикла (по блокам бабочек) между потоками
-        #pragma omp parallel for schedule(static) if (len >= MIN_PARALLEL_LEN)
+        #pragma omp parallel for schedule(static)
         for (int i = 0; i < N; i += len)
         {
             std::complex<double> w(1.0, 0.0);

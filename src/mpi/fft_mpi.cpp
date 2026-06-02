@@ -13,6 +13,14 @@
 #define M_PI 3.14159265358979323846
 #endif
 
+/**
+ * @brief Бит-реверсивная перестановка с обменами между MPI-процессами.
+ *
+ * @param local_data Локальный массив данных (in-place).
+ * @param local_N    Количество элементов на процесс.
+ * @param N          Глобальный размер данных (степень двойки).
+ * @param comm       MPI-коммуникатор.
+ */
 static void bit_reverse_permutation_mpi(std::complex<double> *local_data,
                                         int local_N, int N,
                                         MPI_Comm comm)
@@ -65,6 +73,12 @@ static void bit_reverse_permutation_mpi(std::complex<double> *local_data,
         local_data[i] = data_bit_rev_buf[i];
 }
 
+/**
+ * @brief Последовательное БПФ без бит-реверсивной перестановки.
+ *
+ * Используется как строительный блок внутри MPI-алгоритма.
+ * in-place, N – степень двойки.
+ */
 static void local_fft_no_bit_reverse(std::complex<double> *data, int N, bool inverse)
 {
     int sign = inverse ? 1 : -1;
@@ -87,6 +101,15 @@ static void local_fft_no_bit_reverse(std::complex<double> *data, int N, bool inv
     }
 }
 
+/**
+ * @brief Выполнение всех глобальных этапов "бабочки" между MPI-процессами.
+ *
+ * @param local_data Локальный массив данных (in-place).
+ * @param local_N    Количество элементов на процесс.
+ * @param N          Глобальный размер данных.
+ * @param comm       MPI-коммуникатор.
+ * @param inverse    Флаг обратного преобразования.
+ */
 static void global_butterfly_stages(std::complex<double> *local_data,
                                     int local_N, int N,
                                     MPI_Comm comm, bool inverse)

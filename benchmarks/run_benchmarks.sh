@@ -1,11 +1,10 @@
 #!/bin/bash
-# run_benchmarks.sh – автоматический прогон всех версий БПФ
-
 BUILD_DIR="./build"
 SEQ_BIN="$BUILD_DIR/src/sequential/sequential_fft"
 OMP_BIN="$BUILD_DIR/src/openmp/openmp_fft"
 MPI_BIN="$BUILD_DIR/src/mpi/mpi_fft"
 HYBRID_BIN="$BUILD_DIR/src/hybrid/hybrid_fft"
+FFTW_BIN="$BUILD_DIR/fftw_bench"
 OUTPUT="./benchmarks/results.csv"
 
 if [ ! -f "$SEQ_BIN" ]; then
@@ -15,12 +14,11 @@ fi
 
 echo "version,N,np,omp_threads,time_ms" > "$OUTPUT"
 
-# Размеры (можно менять)
 N_LIST=(65536 262144 1048576 4194304)
 OMP_THREADS=(1 2 4)
 NP_LIST=(1 2 4)
 
-# Последовательная версия
+# Sequential
 echo "--- Sequential ---"
 for N in "${N_LIST[@]}"; do
     out=$("$SEQ_BIN" "$N")
@@ -38,7 +36,7 @@ for N in "${N_LIST[@]}"; do
     done
 done
 
-# MPI (1 поток OpenMP внутри)
+# MPI
 echo "--- MPI ---"
 for N in "${N_LIST[@]}"; do
     for np in "${NP_LIST[@]}"; do
@@ -49,7 +47,19 @@ for N in "${N_LIST[@]}"; do
     done
 done
 
-# Гибридная версия
+# FFTW
+echo "--- FFTW ---"
+if [ -f "$FFTW_BIN" ]; then
+    for N in "${N_LIST[@]}"; do
+        out=$("$FFTW_BIN" "$N")
+        time_ms=$(echo "$out" | grep "TIME:" | awk '{print $2}')
+        echo "fftw,$N,1,1,$time_ms" >> "$OUTPUT"
+    done
+else
+    echo "FFTW benchmark not found, skipping"
+fi
+
+# Hybrid
 echo "--- Hybrid ---"
 for N in "${N_LIST[@]}"; do
     for np in "${NP_LIST[@]}"; do
@@ -62,4 +72,34 @@ for N in "${N_LIST[@]}"; do
     done
 done
 
+# ------------------ CORRECTNESS CHECK ------------------
+echo ""
+echo "=== Correctness check N=4194304 ==="
+N_CHECK=4194304
+
+echo -n "Sequential: "
+out=$("$SEQ_BIN" "$N_CHECK" "check" 2>&1)
+if echo "$out" | grep -q "TEST PASSED"; then echo "PASSED"; else echo "FAILED"; fi
+
+echo -n "OpenMP: "
+out=$(OMP_NUM_THREADS=4 "$OMP_BIN" "$N_CHECK" "check" 2>&1)
+if echo "$out" | grep -q "TEST PASSED"; then echo "PASSED"; else echo "FAILED"; fi
+
+for np in 1 2 4; do
+    if [ $((N_CHECK % np)) -ne 0 ]; then continue; fi
+    echo -n "MPI np=$np: "
+    out=$(mpiexec -np $np "$MPI_BIN" "$N_CHECK" "check" 2>&1)
+    if echo "$out" | grep -q "TEST PASSED"; then echo "PASSED"; else echo "FAILED"; fi
+done
+
+for np in 1 2 4; do
+    if [ $((N_CHECK % np)) -ne 0 ]; then continue; fi
+    for th in 1 2 4; do
+        echo -n "Hybrid np=$np th=$th: "
+        out=$(OMP_NUM_THREADS=$th mpiexec -np $np "$HYBRID_BIN" "$N_CHECK" "check" 2>&1)
+        if echo "$out" | grep -q "TEST PASSED"; then echo "PASSED"; else echo "FAILED"; fi
+    done
+done
+
+echo ""
 echo "Готово. Результаты в $OUTPUT"

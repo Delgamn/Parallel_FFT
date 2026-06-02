@@ -1,9 +1,9 @@
 /**
- * @file fft_mpi.cpp
- * @brief Реализация параллельного одномерного БПФ с MPI.
+ * @file fft_hybrid.cpp
+ * @brief Реализация параллельного одномерного БПФ с MPI и OpenMP.
  */
 
-#include "fft_mpi.h"
+#include "fft_hybrid.h"
 #include "fft_utils.h"
 #include <cmath>
 #include <algorithm>
@@ -13,6 +13,14 @@
 #define M_PI 3.14159265358979323846
 #endif
 
+/**
+ * @brief Бит-реверсивная перестановка с обменами между MPI-процессами.
+ *
+ * @param local_data Локальный массив данных (in-place).
+ * @param local_N    Количество элементов на процесс.
+ * @param N          Глобальный размер данных (степень двойки).
+ * @param comm       MPI-коммуникатор.
+ */
 static void bit_reverse_permutation_mpi(std::complex<double> *local_data,
                                         int local_N, int N,
                                         MPI_Comm comm)
@@ -65,6 +73,12 @@ static void bit_reverse_permutation_mpi(std::complex<double> *local_data,
         local_data[i] = data_bit_rev_buf[i];
 }
 
+/**
+ * @brief Последовательное БПФ без бит-реверсивной перестановки.
+ *
+ * Используется как строительный блок внутри MPI-алгоритма.
+ * in-place, N – степень двойки.
+ */
 static void local_fft_no_bit_reverse(std::complex<double> *data, int N, bool inverse)
 {
     int sign = inverse ? 1 : -1;
@@ -73,7 +87,7 @@ static void local_fft_no_bit_reverse(std::complex<double> *data, int N, bool inv
         double angle = 2.0 * M_PI / len * sign;
         std::complex<double> wlen(std::cos(angle), std::sin(angle));
 
-        #pragma omp parallel for
+#pragma omp parallel for
         for (int i = 0; i < N; i += len)
         {
             std::complex<double> w(1.0, 0.0);
@@ -89,6 +103,15 @@ static void local_fft_no_bit_reverse(std::complex<double> *data, int N, bool inv
     }
 }
 
+/**
+ * @brief Выполнение всех глобальных этапов "бабочки" между MPI-процессами.
+ *
+ * @param local_data Локальный массив данных (in-place).
+ * @param local_N    Количество элементов на процесс.
+ * @param N          Глобальный размер данных.
+ * @param comm       MPI-коммуникатор.
+ * @param inverse    Флаг обратного преобразования.
+ */
 static void global_butterfly_stages(std::complex<double> *local_data,
                                     int local_N, int N,
                                     MPI_Comm comm, bool inverse)
@@ -114,7 +137,7 @@ static void global_butterfly_stages(std::complex<double> *local_data,
         std::vector<std::complex<double>> send_buf(local_N);
         std::vector<std::complex<double>> recv_buf(local_N);
 
-        #pragma omp parallel for
+#pragma omp parallel for
         for (int i = 0; i < local_N; ++i)
             send_buf[i] = local_data[i];
 
@@ -131,7 +154,7 @@ static void global_butterfly_stages(std::complex<double> *local_data,
             for (int i = 1; i < local_N; ++i)
                 twiddles[i] = twiddles[i - 1] * wlen;
 
-            #pragma omp parallel for
+#pragma omp parallel for
             for (int i = 0; i < local_N; ++i)
                 send_buf[i] *= twiddles[i];
         }
@@ -144,11 +167,11 @@ static void global_butterfly_stages(std::complex<double> *local_data,
                      comm, MPI_STATUS_IGNORE);
 
         if (rank > partner)
-            #pragma omp parallel for
+#pragma omp parallel for
             for (int i = 0; i < local_N; ++i)
                 local_data[i] = recv_buf[i] - send_buf[i];
         else
-            #pragma omp parallel for
+#pragma omp parallel for
             for (int i = 0; i < local_N; ++i)
                 local_data[i] += recv_buf[i];
     }
@@ -162,7 +185,7 @@ void fft_hybrid(std::complex<double> *local_data, int local_N, int N, MPI_Comm c
     global_butterfly_stages(local_data, local_N, N, comm, inverse);
 
     if (inverse)
-        #pragma omp parallel for
+#pragma omp parallel for
         for (int i = 0; i < local_N; ++i)
             local_data[i] /= static_cast<double>(N);
 }
