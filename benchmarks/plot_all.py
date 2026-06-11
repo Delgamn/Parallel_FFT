@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """
 plot_all.py – визуализация ускорения, эффективности и времени выполнения.
+Каждый тип графика – на отдельном рисунке.
+Легенда справа от графика, не у края.
 Генерирует:
-  - отдельные графики для openmp, mpi, hybrid
-  - общий график с FFTW
-  - общий график без FFTW
-  - график абсолютного времени выполнения (показательные конфигурации)
-  - агрегированные графики разброса
+  - отдельные графики ускорения и эффективности для openmp, mpi, hybrid
+  - общий график ускорения с FFTW и без FFTW (отдельные файлы)
+  - общий график эффективности с FFTW и без FFTW (отдельные файлы)
+  - график абсолютного времени выполнения
+  - агрегированные графики разброса (max/mean/min) для каждой версии (отдельные файлы)
 Все изображения сохраняются в папку plots/.
 """
 
@@ -50,72 +52,55 @@ def style_map_for_version(df, version):
         styles[(np_v, th_v)] = (ls, mk)
     return styles
 
-def plot_version(ax1, ax2, df, version, hybrid_colors=False, use_agg_colors=False):
-    subset = df[df['version'] == version]
-    if subset.empty:
-        return
-    styles = style_map_for_version(df, version)
-    combo_list = sorted(styles.keys())
-    for idx, (np_v, th_v) in enumerate(combo_list):
-        grp = subset[(subset['np'] == np_v) & (subset['omp_threads'] == th_v)]
-        if grp.empty:
+def plot_metric(ax, df, versions, metric, ylabel, title, filename, hybrid_colors=False, use_agg_colors=False):
+    """Рисует кривые для указанного показателя (speedup или eff) на отдельных осях."""
+    for ver in versions:
+        subset = df[df['version'] == ver]
+        if subset.empty:
             continue
-        ls, mk = styles[(np_v, th_v)]
-        label = f"{version} (np={np_v}, th={th_v})" if version != 'fftw' else "FFTW"
-        if hybrid_colors and version == 'hybrid':
-            color = HYBRID_PALETTE[idx % len(HYBRID_PALETTE)]
-        elif use_agg_colors and version in ('openmp', 'mpi'):
-            color = ['#d62728', '#1f77b4', '#2ca02c'][idx % 3]
-        else:
-            color = VERSION_COLORS[version]
-        ax1.plot(grp['N'], grp['speedup'], color=color, linestyle=ls, marker=mk,
-                 markersize=4, alpha=0.85, linewidth=1.8, label=label)
-        if ax2 is not None:
-            ax2.plot(grp['N'], grp['eff'], color=color, linestyle=ls, marker=mk,
-                     markersize=4, alpha=0.85, linewidth=1.8, label=label)
-
-def finalize_figure(fig, ax1, ax2, title1, title2, filename):
-    ax1.set_xscale('log', base=2)
-    ax1.set_xlabel('Размер массива N')
-    ax1.set_ylabel('Ускорение')
-    ax1.set_title(title1)
-    ax1.grid(True, linestyle=':', alpha=0.7)
-    if ax2 is not None:
-        ax2.set_xscale('log', base=2)
-        ax2.set_xlabel('Размер массива N')
-        ax2.set_ylabel('Эффективность')
-        ax2.set_title(title2)
-        ax2.grid(True, linestyle=':', alpha=0.7)
-    handles, labels = ax1.get_legend_handles_labels()
-    fig.legend(handles, labels, loc='center left', bbox_to_anchor=(0.88, 0.5),
-               fontsize=9, framealpha=0.8)
-    plt.tight_layout(rect=[0, 0, 0.88, 1])
+        styles = style_map_for_version(df, ver)
+        combo_list = sorted(styles.keys())
+        for idx, (np_v, th_v) in enumerate(combo_list):
+            grp = subset[(subset['np'] == np_v) & (subset['omp_threads'] == th_v)]
+            if grp.empty:
+                continue
+            ls, mk = styles[(np_v, th_v)]
+            label = f"{ver} (np={np_v}, th={th_v})" if ver != 'fftw' else "FFTW"
+            if hybrid_colors and ver == 'hybrid':
+                color = HYBRID_PALETTE[idx % len(HYBRID_PALETTE)]
+            elif use_agg_colors and ver in ('openmp', 'mpi'):
+                color = ['#2ca02c', '#1f77b4', '#d62728'][idx % 3]
+            else:
+                color = VERSION_COLORS[ver]
+            ax.plot(grp['N'], grp[metric], color=color, linestyle=ls, marker=mk,
+                    markersize=4, alpha=0.85, linewidth=1.8, label=label)
+    ax.set_xscale('log', base=2)
+    ax.set_xlabel('Размер массива N', fontsize=12)
+    ax.set_ylabel(ylabel, fontsize=12)
+    ax.set_title(title, fontsize=14)
+    ax.grid(True, linestyle=':', alpha=0.7)
+    # Легенда справа от графика, не у края
+    handles, labels = ax.get_legend_handles_labels()
+    ax.legend(handles, labels, loc='center left', bbox_to_anchor=(1.02, 0.5),
+              fontsize=9, framealpha=0.8)
+    plt.tight_layout(rect=[0, 0, 0.85, 1])
     filepath = os.path.join(OUTPUT_DIR, filename)
     plt.savefig(filepath, dpi=200, bbox_inches='tight')
     plt.close()
 
 def plot_time_selected(df, selected, filename):
-    """
-    selected: список кортежей (version, np, th) – только эти конфигурации будут отрисованы.
-    """
+    """График абсолютного времени выполнения для выбранных конфигураций."""
     fig, ax = plt.subplots(figsize=(14, 7))
-    # Получаем уникальные версии, чтобы назначить цвета
-    versions_in_use = set(v for v, _, _ in selected)
-    for ver in versions_in_use:
-        subset = df[df['version'] == ver]
+    for ver, np_v, th_v in selected:
+        subset = df[(df['version'] == ver) & (df['np'] == np_v) & (df['omp_threads'] == th_v)]
         if subset.empty:
             continue
         styles = style_map_for_version(df, ver)
-        for np_v, th_v in [(np_v, th_v) for v, np_v, th_v in selected if v == ver]:
-            grp = subset[(subset['np'] == np_v) & (subset['omp_threads'] == th_v)]
-            if grp.empty:
-                continue
-            ls, mk = styles.get((np_v, th_v), ('-', 'o'))
-            label = f"{ver} (np={np_v}, th={th_v})" if ver != 'fftw' else "FFTW"
-            color = VERSION_COLORS.get(ver, 'gray')
-            ax.plot(grp['N'], grp['time_ms'], color=color, linestyle=ls, marker=mk,
-                    markersize=5, alpha=0.9, linewidth=1.8, label=label)
-
+        ls, mk = styles.get((np_v, th_v), ('-', 'o'))
+        label = f"{ver} (np={np_v}, th={th_v})" if ver != 'fftw' else "FFTW"
+        color = VERSION_COLORS.get(ver, 'gray')
+        ax.plot(subset['N'], subset['time_ms'], color=color, linestyle=ls, marker=mk,
+                markersize=5, alpha=0.9, linewidth=1.8, label=label)
     ax.set_xscale('log', base=2)
     ax.set_yscale('log')
     ax.set_xlabel('Размер массива N')
@@ -123,70 +108,74 @@ def plot_time_selected(df, selected, filename):
     ax.set_title('Абсолютное время выполнения БПФ (показательные конфигурации)')
     ax.grid(True, linestyle=':', alpha=0.7)
     handles, labels = ax.get_legend_handles_labels()
-    # Легенда справа от графика, выровнена по левому краю
-    fig.legend(handles, labels, loc='center left', bbox_to_anchor=(1.02, 0.5),
-               fontsize=9, framealpha=0.8)
+    ax.legend(handles, labels, loc='center left', bbox_to_anchor=(1.02, 0.5),
+              fontsize=9, framealpha=0.8)
     plt.tight_layout(rect=[0, 0, 0.85, 1])
     filepath = os.path.join(OUTPUT_DIR, filename)
     plt.savefig(filepath, dpi=200, bbox_inches='tight')
     plt.close()
 
-def plot_aggregated_version(df, version, filename):
+def plot_aggregated_metric(df, version, metric, ylabel, title, filename):
+    """Рисует агрегированный график (max/mean/min) для одной метрики."""
     subset = df[df['version'] == version]
     if subset.empty:
         return
     agg = subset.groupby('N').agg(
-        max_speedup=('speedup', 'max'),
-        mean_speedup=('speedup', 'mean'),
-        min_speedup=('speedup', 'min'),
-        max_eff=('eff', 'max'),
-        mean_eff=('eff', 'mean'),
-        min_eff=('eff', 'min')
+        max_val=(metric, 'max'),
+        mean_val=(metric, 'mean'),
+        min_val=(metric, 'min')
     ).reset_index()
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(18, 7))
-    ax1.plot(agg['N'], agg['max_speedup'], 'o-', color='green', label='Max')
-    ax1.plot(agg['N'], agg['mean_speedup'], 's--', color='blue', label='Mean')
-    ax1.plot(agg['N'], agg['min_speedup'], '^:', color='red', label='Min')
-    ax1.set_xscale('log', base=2)
-    ax1.set_xlabel('N'); ax1.set_ylabel('Ускорение')
-    ax1.set_title(f'{version}: разброс ускорения')
-    ax1.grid(True, linestyle=':', alpha=0.7); ax1.legend()
-    ax2.plot(agg['N'], agg['max_eff'], 'o-', color='green', label='Max')
-    ax2.plot(agg['N'], agg['mean_eff'], 's--', color='blue', label='Mean')
-    ax2.plot(agg['N'], agg['min_eff'], '^:', color='red', label='Min')
-    ax2.set_xscale('log', base=2)
-    ax2.set_xlabel('N'); ax2.set_ylabel('Эффективность')
-    ax2.set_title(f'{version}: разброс эффективности')
-    ax2.grid(True, linestyle=':', alpha=0.7); ax2.legend()
-    plt.tight_layout()
-    plt.savefig(os.path.join(OUTPUT_DIR, filename), dpi=200)
+    fig, ax = plt.subplots(figsize=(10, 6))
+    ax.plot(agg['N'], agg['max_val'], 'o-', color='green', label='Max')
+    ax.plot(agg['N'], agg['mean_val'], 's--', color='blue', label='Mean')
+    ax.plot(agg['N'], agg['min_val'], '^:', color='red', label='Min')
+    ax.set_xscale('log', base=2)
+    ax.set_xlabel('N')
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.grid(True, linestyle=':', alpha=0.7)
+    ax.legend(loc='center left', bbox_to_anchor=(1.02, 0.5), fontsize=9)
+    plt.tight_layout(rect=[0, 0, 0.85, 1])
+    filepath = os.path.join(OUTPUT_DIR, filename)
+    plt.savefig(filepath, dpi=200, bbox_inches='tight')
     plt.close()
 
 def main(csv_file):
     ensure_output_dir()
     df = load_and_prepare(csv_file)
 
-    # 1. Отдельные графики для каждой версии
+    # 1. Отдельные графики ускорения и эффективности для каждой версии
     for ver in ['openmp', 'mpi', 'hybrid']:
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(20, 8))
         hybrid_colors = (ver == 'hybrid')
         use_agg = (ver in ('openmp', 'mpi'))
-        plot_version(ax1, ax2, df, ver, hybrid_colors=hybrid_colors, use_agg_colors=use_agg)
-        finalize_figure(fig, ax1, ax2, f'{ver}: ускорение', f'{ver}: эффективность', f'{ver}_speedup_eff.png')
+        # Ускорение
+        fig, ax = plt.subplots(figsize=(12, 7))
+        plot_metric(ax, df, [ver], 'speedup', 'Ускорение',
+                    f'{ver}: ускорение', f'{ver}_speedup.png',
+                    hybrid_colors=hybrid_colors, use_agg_colors=use_agg)
+        # Эффективность
+        fig, ax = plt.subplots(figsize=(12, 7))
+        plot_metric(ax, df, [ver], 'eff', 'Эффективность',
+                    f'{ver}: эффективность', f'{ver}_eff.png',
+                    hybrid_colors=hybrid_colors, use_agg_colors=use_agg)
 
-    # 2. Общий с FFTW
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(22, 8))
-    for ver in ['openmp', 'mpi', 'hybrid', 'fftw']:
-        plot_version(ax1, ax2, df, ver, hybrid_colors=False, use_agg_colors=False)
-    finalize_figure(fig, ax1, ax2, 'Ускорение (включая FFTW)', 'Эффективность', 'all_speedup_eff_with_fftw.png')
+    # 2. Общие графики (с FFTW и без) – отдельно ускорение, отдельно эффективность
+    # С FFTW
+    fig, ax = plt.subplots(figsize=(14, 8))
+    plot_metric(ax, df, ['openmp', 'mpi', 'hybrid', 'fftw'], 'speedup', 'Ускорение',
+                'Ускорение (включая FFTW)', 'all_speedup_with_fftw.png')
+    fig, ax = plt.subplots(figsize=(14, 8))
+    plot_metric(ax, df, ['openmp', 'mpi', 'hybrid', 'fftw'], 'eff', 'Эффективность',
+                'Эффективность (включая FFTW)', 'all_eff_with_fftw.png')
+    # Без FFTW
+    fig, ax = plt.subplots(figsize=(14, 8))
+    plot_metric(ax, df, ['openmp', 'mpi', 'hybrid'], 'speedup', 'Ускорение',
+                'Ускорение (без FFTW)', 'all_speedup_no_fftw.png')
+    fig, ax = plt.subplots(figsize=(14, 8))
+    plot_metric(ax, df, ['openmp', 'mpi', 'hybrid'], 'eff', 'Эффективность',
+                'Эффективность (без FFTW)', 'all_eff_no_fftw.png')
 
-    # 3. Общий без FFTW
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(22, 8))
-    for ver in ['openmp', 'mpi', 'hybrid']:
-        plot_version(ax1, ax2, df, ver, hybrid_colors=False, use_agg_colors=False)
-    finalize_figure(fig, ax1, ax2, 'Ускорение (без FFTW)', 'Эффективность', 'all_speedup_eff_no_fftw.png')
-
-    # 4. Время выполнения – показательные конфигурации
+    # 3. График времени выполнения
     selected = [
         ('sequential', 1, 1),
         ('openmp', 1, 1),
@@ -201,9 +190,14 @@ def main(csv_file):
     ]
     plot_time_selected(df, selected, 'time_vs_N.png')
 
-    # 5. Агрегированные графики
+    # 4. Агрегированные графики разброса – отдельно ускорение, отдельно эффективность для каждой версии
     for ver in ['openmp', 'mpi', 'hybrid']:
-        plot_aggregated_version(df, ver, f'{ver}_agg.png')
+        plot_aggregated_metric(df, ver, 'speedup', 'Ускорение',
+                               f'{ver}: разброс ускорения', f'{ver}_speedup_agg.png')
+        plot_aggregated_metric(df, ver, 'eff', 'Эффективность',
+                               f'{ver}: разброс эффективности', f'{ver}_eff_agg.png')
+
+    print(f"Готово. Все рисунки сохранены в папке '{OUTPUT_DIR}'.")
 
 if __name__ == '__main__':
     if len(sys.argv) < 2:

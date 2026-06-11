@@ -87,7 +87,7 @@ static void local_fft_no_bit_reverse(std::complex<double> *data, int N, bool inv
         double angle = 2.0 * M_PI / len * sign;
         std::complex<double> wlen(std::cos(angle), std::sin(angle));
 
-#pragma omp parallel for
+        #pragma omp parallel for
         for (int i = 0; i < N; i += len)
         {
             std::complex<double> w(1.0, 0.0);
@@ -137,7 +137,7 @@ static void global_butterfly_stages(std::complex<double> *local_data,
         std::vector<std::complex<double>> send_buf(local_N);
         std::vector<std::complex<double>> recv_buf(local_N);
 
-#pragma omp parallel for
+        #pragma omp parallel for
         for (int i = 0; i < local_N; ++i)
             send_buf[i] = local_data[i];
 
@@ -154,7 +154,7 @@ static void global_butterfly_stages(std::complex<double> *local_data,
             for (int i = 1; i < local_N; ++i)
                 twiddles[i] = twiddles[i - 1] * wlen;
 
-#pragma omp parallel for
+            #pragma omp parallel for
             for (int i = 0; i < local_N; ++i)
                 send_buf[i] *= twiddles[i];
         }
@@ -167,11 +167,11 @@ static void global_butterfly_stages(std::complex<double> *local_data,
                      comm, MPI_STATUS_IGNORE);
 
         if (rank > partner)
-#pragma omp parallel for
+            #pragma omp parallel for
             for (int i = 0; i < local_N; ++i)
                 local_data[i] = recv_buf[i] - send_buf[i];
         else
-#pragma omp parallel for
+            #pragma omp parallel for
             for (int i = 0; i < local_N; ++i)
                 local_data[i] += recv_buf[i];
     }
@@ -185,7 +185,7 @@ void fft_hybrid(std::complex<double> *local_data, int local_N, int N, MPI_Comm c
     global_butterfly_stages(local_data, local_N, N, comm, inverse);
 
     if (inverse)
-#pragma omp parallel for
+        #pragma omp parallel for
         for (int i = 0; i < local_N; ++i)
             local_data[i] /= static_cast<double>(N);
 }
